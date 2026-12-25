@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warung Kopi Nusantara</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:16px;background:#faf5ef;color:#3b2a1a}
+h1{text-align:center;font-size:1.4rem}
+.baris{display:flex;justify-content:space-between;align-items:center;margin:6px 0;gap:8px}
+.baris span:first-child{flex:1}
+input{width:70px;padding:6px}
+#bayar{width:140px}
+button{width:100%;padding:10px;margin-top:8px;background:#6f4e37;color:#fff;border:0;border-radius:6px}
+pre{background:#fff;padding:12px;overflow-x:auto}
+</style>
+</head>
+<body>
+<h1>Warung Kopi Nusantara</h1>
+<div id="menu"></div>
+<p>Belanja min. Rp75.000 diskon 8%</p>
+<div id="ringkasan"></div>
+<div class="baris"><span>Uang dibayar (Rp)</span><input id="bayar" type="number" min="0"></div>
+<button id="tombol">Bayar</button>
+<button id="reset">Transaksi baru</button>
+<pre id="struk"></pre>
+<script>
+const MENU=[["Kopi Susu",18000],["Kopi Hitam",12000],["Teh Manis",8000],["Es Jeruk",10000],["Coklat Panas",15000],["Roti Bakar",15000],["Nasi Goreng",22000],["Mie Goreng",20000],["Pisang Goreng",12000],["Kentang Goreng",14000]];
+const $=id=>document.getElementById(id);
+const rp=n=>"Rp"+n.toLocaleString("id-ID");
+
+MENU.forEach(([nama,harga],i)=>{
+  if(i===0) $("menu").innerHTML+="<h3>Minuman</h3>";
+  if(i===5) $("menu").innerHTML+="<h3>Makanan</h3>";
+  $("menu").innerHTML+=`<div class="baris"><span>${nama}</span><span>${rp(harga)}</span><input id="q${i}" type="number" min="0" step="1" value="0"></div>`;
+});
+
+function hitung(){
+  let total=0, item="";
+  MENU.forEach(([nama,harga],i)=>{
+    const j=Math.max(0,Math.floor(Number($("q"+i).value)||0));
+    if(j){ total+=harga*j; item+=`${nama} ${j} x ${rp(harga)} = ${rp(harga*j)}\n`; }
+  });
+  const diskon=total>=75000?Math.floor(total*8/100):0;
+  return {item,total,diskon,akhir:total-diskon};
+}
+
+function tampil(){
+  const h=hitung();
+  $("ringkasan").innerHTML=`<p>Total: ${rp(h.total)}<br>Diskon: ${rp(h.diskon)}<br><b>Harus dibayar: ${rp(h.akhir)}</b></p>`;
+  $("struk").textContent="";
+}
+
+$("menu").addEventListener("input",tampil);
+$("tombol").onclick=()=>{
+  const h=hitung(), dibayar=Number($("bayar").value);
+  if(!h.total) return $("struk").textContent="Belum ada pesanan.";
+  if(dibayar<h.akhir) return $("struk").textContent="Uang kurang.";
+  $("struk").textContent=`WARUNG KOPI NUSANTARA\n\n${h.item}\nTotal: ${rp(h.total)}\nDiskon: ${rp(h.diskon)}\nTotal bayar: ${rp(h.akhir)}\nDibayar: ${rp(dibayar)}\nKembalian: ${rp(dibayar-h.akhir)}\n\nTerima kasih sudah berbelanja!`;
+};
+$("reset").onclick=()=>{
+  MENU.forEach((_,i)=>$("q"+i).value=0);
+  $("bayar").value="";
+  tampil();
+};
+tampil();
+</script>
+</body>
+</html>
